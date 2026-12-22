@@ -1,0 +1,58 @@
+{
+ "protocol": "symmetric_rgb_tile_if_small_resize_256_bilinear_v1_paired_JPEG_tables_and_subsampling",
+ "v1_pairing_manifest": "fm/manifest.json",
+ "source": {
+  "train": "genimage_sdv14_subset/train/stable_diffusion_v_1_4",
+  "val": "genimage_sdv14/val/stable_diffusion_v_1_4",
+  "test": "genimage_sdv14/test"
+ },
+ "test_cap_per_class_per_generator": 800,
+ "train_cap_per_class": null,
+ "pillow_version": "10.4.0",
+ "counts": {
+  "train/stable_diffusion_v_1_4": {
+   "0_real": 5400,
+   "1_fake": 5400
+  },
+  "val/stable_diffusion_v_1_4": {
+   "0_real": 600,
+   "1_fake": 600
+  },
+  "test/ADM": {
+   "0_real": 800,
+   "1_fake": 800
+  },
+  "test/Glide": {
+   "0_real": 800,
+   "1_fake": 800
+  },
+  "test/Midjourney": {
+   "0_real": 800,
+   "1_fake": 800
+  },
+  "test/VQDM": {
+   "0_real": 800,
+   "1_fake": 800
+  },
+  "test/biggan": {
+   "0_real": 800,
+   "1_fake": 800
+  },
+  "test/stable_diffusion_v_1_4": {
+   "0_real": 800,
+   "1_fake": 800
+  },
+  "test/stable_diffusion_v_1_5": {
+   "0_real": 800,
+   "1_fake": 800
+  },
+  "test/wukong": {
+   "0_real": 800,
+   "1_fake": 800
+  }
+ },
+ "total": 24800,
+ "n_errors": 0,
+ "errors": [],
+ "limitation": "Original real JPEGs retain earlier compression; generated source PNGs do not."
+}

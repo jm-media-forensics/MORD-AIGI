@@ -5,7 +5,9 @@ Settings of Table 2: post-processing robustness (--aug_preset mild) and the form
 control (--aug_preset aggressive, data from make_format_matched.py).
 
 Every training image gives a clean view and an augmented view with the same resize to
-256x256, random crop 224 and flip. Loss: BCE(clean) + 0.5 * BCE(augmented).
+256x256, random crop 224 and flip. Loss: BCE(clean) + BCE(augmented), where the augmented
+term averages the real and the generated images separately and weights each average by
+--aug_weight 0.5.
 Adam, gradient-norm clipping 1.0, lr x0.9 every 10 epochs; the final weights are used.
 
   python train_robust.py --branch pid --seed 1 --name pid_mild_s1 \

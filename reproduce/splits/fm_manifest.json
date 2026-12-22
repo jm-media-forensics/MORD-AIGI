@@ -1,0 +1,59 @@
+{
+ "variant": "v1",
+ "seed": 0,
+ "splits": {
+  "train/stable_diffusion_v_1_4": {
+   "source": "genimage_sdv14_subset/train/stable_diffusion_v_1_4",
+   "real": 5400,
+   "fake": 5400
+  },
+  "val/stable_diffusion_v_1_4": {
+   "source": "genimage_sdv14/val/stable_diffusion_v_1_4",
+   "real": 600,
+   "fake": 600
+  },
+  "test/ADM": {
+   "source": "genimage_sdv14/test/ADM",
+   "real": 800,
+   "fake": 800
+  },
+  "test/Glide": {
+   "source": "genimage_sdv14/test/Glide",
+   "real": 800,
+   "fake": 800
+  },
+  "test/Midjourney": {
+   "source": "genimage_sdv14/test/Midjourney",
+   "real": 800,
+   "fake": 800
+  },
+  "test/VQDM": {
+   "source": "genimage_sdv14/test/VQDM",
+   "real": 800,
+   "fake": 800
+  },
+  "test/biggan": {
+   "source": "genimage_sdv14/test/biggan",
+   "real": 800,
+   "fake": 800
+  },
+  "test/stable_diffusion_v_1_4": {
+   "source": "genimage_sdv14/test/stable_diffusion_v_1_4",
+   "real": 800,
+   "fake": 800
+  },
+  "test/stable_diffusion_v_1_5": {
+   "source": "genimage_sdv14/test/stable_diffusion_v_1_5",
+   "real": 800,
+   "fake": 800
+  },
+  "test/wukong": {
+   "source": "genimage_sdv14/test/wukong",
+   "real": 800,
+   "fake": 800
+  }
+ },
+ "n_images": 24800,
+ "errors": [],
+ "n_errors": 0
+}
