@@ -1082,5 +1082,97 @@
  {
   "file": "predictions/native_crop/r2_20261218_resize_ablation/logits_resize/r2_raw_native_clean_pid_s1.npz",
   "source_group": "native_crop"
+ },
+ {
+  "file": "predictions/r2_variants3_s2/bcprv_qv0005_s2.npz",
+  "source_group": "r2_variants3_s2"
+ },
+ {
+  "file": "predictions/r2_variants3_s2/bcprv_qv002_s2.npz",
+  "source_group": "r2_variants3_s2"
+ },
+ {
+  "file": "predictions/r2_variants3_s2/bcprv_sp_fine3_s2.npz",
+  "source_group": "r2_variants3_s2"
+ },
+ {
+  "file": "predictions/r2_variants3_s3/bcprv_qv0005_s3.npz",
+  "source_group": "r2_variants3_s3"
+ },
+ {
+  "file": "predictions/r2_variants3_s3/bcprv_qv002_s3.npz",
+  "source_group": "r2_variants3_s3"
+ },
+ {
+  "file": "predictions/r2_variants3_s3/bcprv_sp_fine3_s3.npz",
+  "source_group": "r2_variants3_s3"
+ },
+ {
+  "file": "predictions/r2_generator_development/dev_default_s2.npz",
+  "source_group": "r2_generator_development"
+ },
+ {
+  "file": "predictions/r2_generator_development/dev_default_s3.npz",
+  "source_group": "r2_generator_development"
+ },
+ {
+  "file": "predictions/r2_generator_development/dev_k2_s2.npz",
+  "source_group": "r2_generator_development"
+ },
+ {
+  "file": "predictions/r2_generator_development/dev_k2_s3.npz",
+  "source_group": "r2_generator_development"
+ },
+ {
+  "file": "predictions/r2_generator_development/dev_k8_s2.npz",
+  "source_group": "r2_generator_development"
+ },
+ {
+  "file": "predictions/r2_generator_development/dev_k8_s3.npz",
+  "source_group": "r2_generator_development"
+ },
+ {
+  "file": "predictions/r2_generator_development/dev_pid_s2.npz",
+  "source_group": "r2_generator_development"
+ },
+ {
+  "file": "predictions/r2_generator_development/dev_pid_s3.npz",
+  "source_group": "r2_generator_development"
+ },
+ {
+  "file": "predictions/r2_generator_development/dev_q012_s2.npz",
+  "source_group": "r2_generator_development"
+ },
+ {
+  "file": "predictions/r2_generator_development/dev_q012_s3.npz",
+  "source_group": "r2_generator_development"
+ },
+ {
+  "file": "predictions/r2_generator_development/dev_q048_s2.npz",
+  "source_group": "r2_generator_development"
+ },
+ {
+  "file": "predictions/r2_generator_development/dev_q048_s3.npz",
+  "source_group": "r2_generator_development"
+ },
+ {
+  "file": "predictions/r2_generator_development/dev_qv005_s2.npz",
+  "source_group": "r2_generator_development"
+ },
+ {
+  "file": "predictions/r2_generator_development/dev_qv005_s3.npz",
+  "source_group": "r2_generator_development"
+ },
+ {
+  "file": "predictions/r2_generator_development/dev_qv05_s2.npz",
+  "source_group": "r2_generator_development"
+ },
+ {
+  "file": "predictions/r2_generator_development/dev_qv05_s3.npz",
+  "source_group": "r2_generator_development"
+ },
+ {
+  "file": "predictions/wildrf_r1_joint/wildrf_ep94_full_wildrf.npz",
+  "source_group": "wildrf_r1_joint"
  }
 ]

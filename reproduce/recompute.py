@@ -81,11 +81,18 @@ for name, fmt, exp in (("UFD", "clean_seeds123/independent_s{}_ufd.npz", (95.49,
     acc, _ = mean_over([fmt.format(s) for s in (1, 2, 3)])
     for k, e in zip(("PiD", "BCPR", "MORD"), exp):
         check(f"{name} {k} mAcc, mean of seeds 1-3", acc[k], e, 2)
-print("Table 10: WildRF, seeds 1-3 (mean over platforms, then seeds)")
+print("Table 10: WildRF, seeds 1-3, all 2,503 test images (mean over platforms, then seeds)")
 acc, ap = mean_over([f"wildrf_seeds123/wildrf_resize_lr4e4_s{s}_wildrf.npz" for s in (1, 2, 3)])
-for k, a, m in (("PiD", 72.6, 86.2), ("BCPR", 76.7, 91.0), ("MORD", 77.1, 91.5)):
+for k, a, m in (("PiD", 72.8, 83.3), ("BCPR", 77.2, 88.3), ("MORD", 77.3, 89.1)):
     check(f"WildRF {k} mean Acc", acc[k], a, 1); check(f"WildRF {k} mean AP", ap[k], m, 1)
-print("Tables 16-19: BCPR ablations on UniversalFakeDetect (BCPR branch)")
+print("Sec. 4.5: WildRF error overlap of the first-round epoch-94 model, all 2,503 test images")
+_w = load("wildrf_r1_joint/wildrf_ep94_full_wildrf.npz")
+_j = []
+for _p in ("Facebook", "Reddit", "Twitter"):
+    _y = _w[_p + "__y"].astype(bool); _eb = (_w[_p + "__lb"] > 0) != _y; _ep = (_w[_p + "__lp"] > 0) != _y
+    _j.append((_eb & _ep).sum() / (_eb | _ep).sum())
+check("WildRF Jaccard, lowest platform", min(_j), 0.23, 2); check("WildRF Jaccard, highest platform", max(_j), 0.32, 2)
+print("Tables 17-20: BCPR ablations on UniversalFakeDetect (BCPR branch)")
 for f, a, m, label in (
         ("ablation_ufd/noVrounding_ufd.npz", 95.77, 99.27, "no basis quantization (q_v none)"),
         ("ablation_ufd/progan_bcpr_noquantcoef_ufd.npz", 86.22, 93.22, "no coefficient quantization"),
@@ -189,7 +196,14 @@ for name, pairs, ec, em in (("PiD + PiD", three(FMP), 85.4, 72.2), ("BCPR + BCPR
                             ("PiD + NPR", list(zip(FMP, FMN)), 80.4, 74.4), ("BCPR + PiD (MORD)", list(zip(FMB, FMP)), 87.3, 74.2)):
     c, mm = seeds_pair(pairs); check(f"{name} Clean", c, ec, 1); check(f"{name} Mean", mm, em, 1)
 
-print("Table 13: composed perturbations, format-matched control, seeds 1-3")
+print("Table 12 (lower block): fusion of detector pairs in the symmetric control (post hoc)")
+SK = lambda k: [S.format(k, s) for s in (1, 2, 3)]
+for name, pairs, ec, em in (("SYM PiD + PiD", three(SK("pid")), 71.0, 58.9), ("SYM BCPR + BCPR", three(SK("bcpr")), 70.9, 62.5),
+                            ("SYM NPR + NPR", three(SK("npr")), 70.5, 68.7), ("SYM BCPR + NPR", list(zip(SK("bcpr"), SK("npr"))), 72.2, 68.1),
+                            ("SYM PiD + NPR", list(zip(SK("pid"), SK("npr"))), 71.3, 68.9), ("SYM BCPR + PiD (MORD)", list(zip(SK("bcpr"), SK("pid"))), 72.7, 63.0)):
+    c, mm = seeds_pair(pairs); check(f"{name} Clean", c, ec, 1); check(f"{name} Mean", mm, em, 1)
+
+print("Table 14: composed perturbations, format-matched control, seeds 1-3")
 CH = ["resize_0.5+jpeg_75", "blur_1.0+jpeg_75", "resize_0.7+jpeg_85", "blur_0.5+resize_0.7+jpeg_85",
       "resize_0.7+jpeg_95", "blur_0.5+resize_0.7", "resize_0.5+blur_1.0"]
 C3 = "composed_v1_aggr3/{}_s{}.npz"
@@ -204,7 +218,7 @@ rs = [fused(C3.format("bcpr", s), C3.format("pid", s), CH) for s in (1, 2, 3)]
 for c, e in zip(CH, (85.3, 85.3, 86.0, 85.8, 81.5, 76.9, 78.3)):
     check(f"MORD {c}", np.mean([r[c] for r in rs]), e, 1)
 
-print("Table 20: BCPR variants in the format-matched control")
+print("Table 21: BCPR variants in the format-matched control")
 
 
 def variant_stats(fb, fp):
@@ -216,21 +230,46 @@ default = [variant_stats(FMB[i], FMP[i]) for i in range(3)]
 for i, (name, e) in enumerate(zip(("BCPR Clean", "BCPR Noise", "BCPR Mean", "MORD Clean", "MORD Mean"),
                                   (78.8, 58.1, 70.5, 87.3, 74.2))):
     check(f"default {name} (mean of seeds 1-3)", np.mean([d[i] for d in default]), e, 1)
-for v, label, e in (("qv0005", "q_v = 0.005 (seed 1)", (82.0, 59.2, 72.5, 88.9, 74.4)),
-                    ("qv002", "q_v = 0.02 (seed 1)", (76.9, 64.7, 71.1, 87.0, 75.2)),
-                    ("sp_fine3", "sigma' = [0.2, 0.05, 0.1] (seed 1)", (76.0, 60.7, 70.6, 86.7, 74.8))):
-    r = variant_stats(FM + f"bcprv_{v}.npz", FMP[0])
+T21 = (("q012", "q = 0.012", (74.6, 62.4, 69.0, 85.0, 74.1)),
+       ("q048", "q = 0.048", (80.9, 57.6, 72.9, 87.5, 74.9)),
+       ("qv0005", "q_v = 0.005", (81.2, 57.1, 71.7, 87.6, 74.0)),
+       ("qv002", "q_v = 0.02", (78.0, 62.6, 71.0, 86.4, 74.8)),
+       ("qv005", "q_v = 0.05", (76.5, 66.7, 71.6, 85.0, 75.0)),
+       ("noqv", "no basis quantization", (80.6, 56.6, 71.6, 87.5, 73.8)),
+       ("sp_equal", "sigma' = [0.2, 0.05, 0.025]", (79.3, 54.5, 69.7, 87.3, 73.7)),
+       ("sp_fine3", "sigma' = [0.2, 0.05, 0.1]", (78.0, 59.1, 70.9, 86.8, 74.5)),
+       ("pca_image", "image-level PCA basis", (74.2, 55.0, 68.7, 85.5, 73.1)),
+       ("pca_fixed", "fixed global color basis", (73.7, 60.0, 71.3, 84.2, 74.7)))
+for v, label, e in T21:
+    if v in ("q012", "q048"):  # coefficient-step runs: own folder, fused with the PiD branch of the same run
+        pairs = [(f"r2_qsweep_s{s}/{v}_s{s}.npz", f"r2_qsweep_s{s}/pid_s{s}.npz") for s in (1, 2, 3)]
+    else:
+        folder = "r2_variants3" if v in ("qv0005", "qv002", "sp_fine3") else "r2_variants"
+        pairs = [(FM + f"bcprv_{v}.npz", FMP[0])] + [(f"{folder}_s{s}/bcprv_{v}_s{s}.npz", FMP[s - 1]) for s in (2, 3)]
+    r = np.mean([variant_stats(fb, fp) for fb, fp in pairs], axis=0)
     for i, name in enumerate(("BCPR Clean", "BCPR Noise", "BCPR Mean", "MORD Clean", "MORD Mean")):
-        check(f"{label} {name}", r[i], e[i], 1)
-for v, label, e in (("qv005", "q_v = 0.05", (-2.3, 8.7, 1.2, -2.3, 0.7)),
-                    ("noqv", "no basis quantization", (1.8, -1.5, 1.1, 0.2, -0.4)),
-                    ("sp_equal", "sigma' = [0.2, 0.05, 0.025]", (0.5, -3.6, -0.7, 0.1, -0.5)),
-                    ("pca_image", "image-level PCA basis", (-4.6, -3.1, -1.7, -1.8, -1.2)),
-                    ("pca_fixed", "fixed global color basis", (-5.1, 1.9, 0.8, -3.1, 0.4))):
-    fs = [FM + f"bcprv_{v}.npz", f"r2_variants_s2/bcprv_{v}_s2.npz", f"r2_variants_s3/bcprv_{v}_s3.npz"]
-    diff = np.mean([variant_stats(fs[i], FMP[i]) - default[i] for i in range(3)], axis=0)
-    for i, name in enumerate(("BCPR Clean", "BCPR Noise", "BCPR Mean", "MORD Clean", "MORD Mean")):
-        check(f"Delta {label} {name}", diff[i], e[i], 1)
+        check(f"{label} {name} (mean of seeds 1-3)", r[i], e[i], 1)
+
+print("Sec. 4.6: generator-disjoint check (SYM, BigGAN development split, clean MORD AUROC)")
+from sklearn.metrics import roc_auc_score
+DEV = "r2_generator_development/"
+dev = {}
+for c in ("default", "k2", "k8", "q012", "q048", "qv005", "qv05"):
+    rows = []
+    for s in (1, 2, 3):
+        sfx = "" if s == 1 else f"_s{s}"
+        b, q = load(DEV + f"dev_{c}{sfx}.npz"), load(DEV + f"dev_pid{sfx}.npz")
+        assert np.array_equal(b["paths"], q["paths"])
+        score = (sig(logit(b, "clean")) + sig(logit(q, "clean"))) / 2
+        rows.append((100 * roc_auc_score(b["labels"], score), 100 * np.mean((score > 0.5) == b["labels"])))
+    dev[c] = np.array(rows)
+check("default AUROC seed 1", dev["default"][0, 0], 72.16, 2)
+check("default AUROC (mean of seeds 1-3)", dev["default"][:, 0].mean(), 73.50, 2)
+check("q_v = 0.005 AUROC (mean of seeds 1-3)", dev["qv005"][:, 0].mean(), 72.65, 2)
+best = sorted(dev, key=lambda c: -dev[c][:, 0].mean())
+check("default ranks first by mean AUROC (1 = yes)", float(best[0] == "default"), 1, 0)
+check("default accuracy (mean of seeds 1-3)", dev["default"][:, 1].mean(), 62.44, 2)
+check("next-best accuracy (mean of seeds 1-3)", sorted(dev[c][:, 1].mean() for c in dev)[-2], 61.47, 2)
 
 print()
 print("all values match" if not FAILS else f"{len(FAILS)} mismatches: {FAILS}")
