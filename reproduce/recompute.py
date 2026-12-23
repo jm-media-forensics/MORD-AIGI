@@ -92,6 +92,23 @@ for _p in ("Facebook", "Reddit", "Twitter"):
     _y = _w[_p + "__y"].astype(bool); _eb = (_w[_p + "__lb"] > 0) != _y; _ep = (_w[_p + "__lp"] > 0) != _y
     _j.append((_eb & _ep).sum() / (_eb | _ep).sum())
 check("WildRF Jaccard, lowest platform", min(_j), 0.23, 2); check("WildRF Jaccard, highest platform", max(_j), 0.32, 2)
+print("Sec. 4.4: MORD threshold sensitivity, FM, clean test images (mean over seeds 1-3)")
+_sg = lambda x: 1 / (1 + np.exp(-x))
+_acc = {t: [] for t in ("0.5", "0.4", "0.6", "val")}; _thr = []
+for _s, _sfx in ((1, ""), (2, "_s2"), (3, "_s3")):
+    _B = load(f"encctrl_v1_aggr/bcpr_encv1agg{_sfx}.npz"); _P = load(f"encctrl_v1_aggr/pid_encv1agg{_sfx}.npz")
+    _y = _B["labels"].astype(int); _pr = (_sg(_B["logits_clean"][:, 0]) + _sg(_P["logits_clean"][:, 0])) / 2
+    _vb = load(f"r2_v1_val_s123/r2_val_bcpr_s{_s}.npz"); _vp = load(f"r2_v1_val_s123/r2_val_pid_s{_s}.npz")
+    _vy = _vb["labels"].astype(int); _vpr = (_sg(_vb["logits_clean"][:, 0]) + _sg(_vp["logits_clean"][:, 0])) / 2
+    _ts = np.round(np.arange(0.01, 1.0, 0.01), 2)  # validation threshold: highest validation accuracy on a 0.01 grid
+    _tb = _ts[int(np.argmax([((_vpr > t) == _vy).mean() for t in _ts]))]; _thr.append(_tb)
+    for _k, _t in (("0.5", 0.5), ("0.4", 0.4), ("0.6", 0.6), ("val", _tb)):
+        _acc[_k].append(100 * ((_pr > _t) == _y).mean())
+check("clean accuracy at threshold 0.5", np.mean(_acc["0.5"]), 87.27, 2)
+check("clean accuracy at threshold 0.4", np.mean(_acc["0.4"]), 86.68, 2)
+check("clean accuracy at threshold 0.6", np.mean(_acc["0.6"]), 83.13, 2)
+check("lowest validation-selected threshold", min(_thr), 0.49, 2); check("highest validation-selected threshold", max(_thr), 0.57, 2)
+check("clean accuracy at validation-selected thresholds", np.mean(_acc["val"]), 86.82, 2)
 print("Tables 17-20: BCPR ablations on UniversalFakeDetect (BCPR branch)")
 for f, a, m, label in (
         ("ablation_ufd/noVrounding_ufd.npz", 95.77, 99.27, "no basis quantization (q_v none)"),
